@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Glanzinsel</title>
+<meta name="claude:search" content="Glanzinsel ist ein Open-World-Spiel im Frutiger-Aero-Stil: Als Blasenfigur Plopp hüpfst, gleitest, rollst und tauchst du über eine glänzende 3D-Insel mit Glasstadt, Strand, Windhügeln, Lagune, Blasenwald, Spiegelsee, Berg und Himmelsinseln. 24 Sonnenperlen, 18 Bewohner, Tag und Nacht, Blasenpost-Schnellreise, Hüte im Glanzladen, Fotos und ein großes Finale. In der Spielhalle stehen sechs Automaten: das Kugelrollspiel Blubb, Raidtown, Blue City, DigoSky, DigoSky Beta 3 und Turbo Racer. Tastatur, Maus, Touch und Gamepad.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@700;800;900&family=Open+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body data-mode="load">
+<canvas id="gl" aria-label="Spielfeld"></canvas>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="gw" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5fe0ff"/><stop offset=".5" stop-color="#16a7ef"/><stop offset="1" stop-color="#0560b8"/></linearGradient>
+  <linearGradient id="gl1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset="1" stop-color="#fff" stop-opacity=".12"/></linearGradient>
+  <radialGradient id="face" cx=".5" cy=".28" r=".85"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#dff4ff"/><stop offset="1" stop-color="#8fcdf2"/></radialGradient>
+  <linearGradient id="chrome" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".48" stop-color="#c9d9e4"/><stop offset=".52" stop-color="#8fa9bb"/><stop offset="1" stop-color="#eef6fb"/></linearGradient>
+  <radialGradient id="pg" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#fff6c0"/><stop offset=".45" stop-color="#ffc21a"/><stop offset="1" stop-color="#e87800"/></radialGradient>
+  <radialGradient id="bg" cx=".5" cy=".9" r=".9"><stop offset="0" stop-color="#d8fbff"/><stop offset=".5" stop-color="#5fd0fa"/><stop offset="1" stop-color="#1a86dc"/></radialGradient>
+</defs></svg>
+
+<!-- ========== Laden ========== -->
+<div id="load"><div class="lb"><i></i></div><h1 data-t="Glanzinsel">Glanzinsel</h1><p id="lTxt" role="status">Die Insel wird poliert</p><div class="bar"><b id="lBar"></b></div></div>
+
+<!-- ========== Insel ========== -->
+<div id="world" hidden>
+  <main id="wt" hidden>
+    <header><h1>Glanzinsel</h1><p>Hüpf, gleite und roll über die Insel und bring ihr den Glanz zurück.</p><button id="wGo" class="gel big"><b></b><span></span></button>
+    <div class="row"><button id="wNew" class="gel blue" hidden>Neues Spiel</button><button id="wGames" class="gel blue">Spiele</button><button id="wHow" class="gel grey">Steuerung</button><button id="wOpt" class="gel grey">Einstellungen</button></div></header>
+  </main>
+
+  <div id="wh" hidden>
+    <div id="hTop"><div id="hNum" class="glass"><span class="num" title="Sonnenperlen"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17" fill="none" stroke="#fff" stroke-width="3"/><circle cx="20" cy="20" r="11.500" fill="url(#pg)"/><ellipse cx="16.500" cy="15.500" rx="5" ry="3.400" fill="#fff" opacity=".85" transform="rotate(-30 16.500 15.500)"/></svg><b id="nP"></b></span><span class="num" id="cC" title="Blasen"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15" fill="url(#bg)" stroke="#fff" stroke-width="2.500"/><ellipse cx="15" cy="13.500" rx="5.500" ry="3.600" fill="#fff" opacity=".95" transform="rotate(-32 15 13.500)"/></svg><b id="nC"></b></span></div>
+    <button id="hTask" class="glass" hidden><b></b><span></span></button></div>
+    <div id="hMap"><canvas id="mini" width="300" height="300" role="img" aria-label="Umgebungskarte"></canvas><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" fill="none" stroke="url(#chrome)" stroke-width="5.500"/><path d="M10 45A40 40 0 0 1 90 45Q50 28 10 45Z" fill="url(#gl1)" opacity=".55"/></svg><span id="hTime"></span></div>
+    <button id="bFon" class="orb" aria-label="Blasenfon öffnen"><svg viewBox="0 0 24 24"><path d="M8 2h8a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm0 3v12h8V5zm4 13.200a1.300 1.300 0 1 0 0 2.600 1.300 1.300 0 0 0 0-2.600z"/></svg></button>
+    <div id="mark"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 33 27 20 21 7 27z"/></svg><span></span></div>
+    <div id="hTimer" class="glass" hidden><b></b><i><u></u></i></div>
+    <div id="hBoss" hidden><b>Graupelz</b><i></i></div>
+    <div id="place"><b></b><span></span></div>
+    <div id="big"><b></b><span></span></div>
+    <div id="pearl" hidden><b>Sonnenperle!</b><span></span><i></i><em>+ 10 Blasen</em></div>
+    <button id="hAct" class="glass" data-quiet="1" hidden><kbd>E</kbd><b></b></button>
+    <div id="tb"><button id="bUp" class="orb" data-quiet="1" aria-label="Hüpfen, halten zum Gleiten"><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v4H9v-4H4zM8 18h8v3H8z"/></svg></button><button id="bRoll" class="orb" data-quiet="1" aria-label="Rollen oder tauchen"><svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8h-3a5 5 0 1 1-5-5v3l6-4.500L12 1z"/></svg></button><button id="bShot" class="orb" data-quiet="1" aria-label="Blase schießen"><svg viewBox="0 0 24 24"><circle cx="8" cy="14" r="6"/><circle cx="17.500" cy="7" r="3.500"/><circle cx="19" cy="15" r="2"/></svg></button></div>
+  </div>
+
+  <div id="dlg" class="glass" hidden><div class="av"></div><div class="tx"><b></b><p></p><div class="op"></div></div><i class="nx" aria-hidden="true"></i></div>
+  <div id="photo" hidden><div class="fr"></div><p>Motiv in die Mitte. Mausrad zoomt.</p><button id="phX" class="gel grey">Fertig</button><button id="phGo" class="orb" data-quiet="1" aria-label="Foto machen"><svg viewBox="0 0 24 24"><path d="M9 5l-1.500 2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-3.500L15 5zm3 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8z"/></svg></button><img id="phS" alt=""></div>
+  <section id="fon" class="win" hidden aria-label="Blasenfon"><div class="tb"><h2></h2><span class="total" id="fT"></span><button class="x" id="fX" aria-label="Schließen"></button></div><div class="fb"><nav id="fNav"></nav><div class="body" id="fBody"></div></div></section>
+  <div id="credits" hidden></div>
+</div>
+
+<!-- ========== Automat: Blubb ========== -->
+<div id="cab" hidden><div class="marq"><b>Blubb</b><button id="bExit" class="gel grey">Zurück zur Insel</button></div><div id="scr">
+<main id="menu">
+  <header>
+    <h1 data-t="Blubb">Blubb</h1>
+    <p>Roll den Goldfisch zum Teich, bevor sein Wasser verdunstet.</p>
+    <button id="go" class="gel big"><b>Losrollen</b><span id="goSub"></span></button>
+  </header>
+
+  <aside>
+    <svg id="clock" viewBox="0 0 100 100" role="img" aria-label="Uhr"><circle cx="50" cy="50" r="49" fill="url(#chrome)"/><circle cx="50" cy="50" r="44" fill="url(#face)"/><g id="cticks" stroke="#2b6c98" stroke-width="2" stroke-linecap="round"></g><g stroke-linecap="round" stroke="#0d3a5c"><line id="hh" x1="50" y1="54" x2="50" y2="28" stroke-width="4.5"/><line id="hm" x1="50" y1="56" x2="50" y2="17" stroke-width="3"/><line id="hs" x1="50" y1="60" x2="50" y2="14" stroke="#ff6a00" stroke-width="1.4"/></g><circle cx="50" cy="50" r="3.4" fill="#ff6a00"/><path d="M10 46A40 40 0 0 1 90 46Q50 30 10 46Z" fill="url(#gl1)" opacity=".75"/></svg>
+    <div id="player" class="glass"><div id="eq" aria-hidden="true"></div><p id="pName"></p><div class="row"><button id="pPrev" class="orb s" aria-label="Voriges Stück"><svg viewBox="0 0 24 24"><path d="M12 12 20 6v12zM4 12l8-6v12z"/></svg></button><button id="pPlay" class="orb" aria-label="Musik an oder aus"><svg viewBox="0 0 24 24"><path d="M5 5h4v14H5zM11 5l9 7-9 7z"/></svg></button><button id="pNext" class="orb s" aria-label="Nächstes Stück"><svg viewBox="0 0 24 24"><path d="M12 12 4 6v12zM20 12l-8-6v12z"/></svg></button></div></div>
+  </aside>
+
+  <section id="wLevel" class="win" hidden><div class="tb"><h2>Level</h2><span class="total"></span><button class="x" aria-label="Schließen"></button></div><div class="body" id="worlds"></div></section>
+  <section id="wFish" class="win" hidden><div class="tb"><h2>Aquarium</h2><span class="total"></span><button class="x" aria-label="Schließen"></button></div><div class="body"><p>Jedes Level hat drei Tropfen-Medaillen: Teich erreicht, alle Tropfen gesammelt, Zeit unterboten. Mit Medaillen ziehen neue Fische ein.</p><div class="tiles" id="skins"></div></div></section>
+  <section id="wHelp" class="win small" hidden><div class="tb"><h2>Anleitung</h2><button class="x" aria-label="Schließen"></button></div><div class="body">
+    <dl><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> oder <kbd>Pfeile</kbd></dt><dd>Rollen</dd><dt><kbd>Leertaste</kbd></dt><dd>Hüpfen</dd><dt><kbd>Maus ziehen</kbd> oder <kbd>Q</kbd><kbd>E</kbd></dt><dd>Kamera drehen, Mausrad zoomt</dd><dt><kbd>R</kbd></dt><dd>Zurück zum Zwischenziel</dd><dt><kbd>Esc</kbd></dt><dd>Pause</dd></dl>
+    <p>Auf dem Handy rollt der linke Daumen, rechts ziehen dreht die Kamera. Ein Gamepad geht auch.</p>
+    <p>Das Wasser in der Kugel ist deine Zeit: Es verdunstet langsam. Jeder Tropfen und jedes Zwischenziel füllt nach. Orange Teile stoßen dich weg, rosa Quallen werfen dich hoch.</p></div></section>
+  <section id="wSet" class="win small" hidden><div class="tb"><h2>Einstellungen</h2><button class="x" aria-label="Schließen"></button></div><div class="body">
+<div class="sets"></div></div></section>
+
+  <nav id="dock" class="glass">
+    <button data-win="wLevel"><i class="ic blue"><svg viewBox="0 0 48 48"><path d="M7 33q8-14 17-5t17-10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="15" cy="17" r="7"/><path d="M34 36l3-6 3 6 6 1-4 4 1 6-6-3-6 3 1-6-4-4z" transform="translate(-3 -6)"/></svg></i><span>Level</span></button>
+    <button data-win="wFish"><i class="ic orange"><svg viewBox="0 0 48 48"><path d="M6 24Q14 12 26 15q6 2 9 9 6-11 9-8-3 8 0 16-4 3-9-8-3 7-9 9Q14 36 6 24z"/><circle cx="15" cy="22" r="2.6" fill="#c84a00"/></svg></i><span>Aquarium</span></button>
+    <button data-win="wHelp"><i class="ic green"><svg viewBox="0 0 48 48"><path d="M16 18a8 8 0 1 1 12 7c-3 2-4 3-4 6" fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"/><circle cx="24" cy="38.500" r="3.4"/></svg></i><span>Anleitung</span></button>
+    <button data-win="wSet"><i class="ic silver"><svg viewBox="0 0 48 48"><path d="M21 6h6l1 5 4 2 5-3 4 4-3 5 2 4 5 1v6l-5 1-2 4 3 5-4 4-5-3-4 2-1 5h-6l-1-5-4-2-5 3-4-4 3-5-2-4-5-1v-6l5-1 2-4-3-5 4-4 5 3 4-2zM24 18a7.500 7.500 0 1 0 0 15 7.500 7.500 0 0 0 0-15z" transform="translate(0 -1.500)"/></svg></i><span>Einstellungen</span></button>
+  </nav>
+</main>
+
+<div id="hud" hidden>
+  <div id="gW" class="glass"><svg viewBox="0 0 100 100" role="img" aria-label="Wasserstand"><defs><clipPath id="cw"><circle cx="50" cy="50" r="42"/></clipPath></defs><circle cx="50" cy="50" r="48" fill="url(#chrome)"/><circle cx="50" cy="50" r="42" fill="#e8f8ff"/><g clip-path="url(#cw)"><g id="wFill"><path id="wPath" d="M-10 4q10-7 20 0t20 0 20 0 20 0 20 0 20 0 20 0 20 0V130H-10z"/></g></g><path d="M12 47A38 38 0 0 1 88 47Q50 33 12 47Z" fill="url(#gl1)"/></svg><div><b id="wPct"></b><span>Wasser</span></div><div><b id="nD"></b><span>Tropfen</span></div></div>
+  <div id="gT" class="glass"><b id="tm">0:00,0</b><button id="bPause" class="orb s" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button></div>
+  <svg id="gS" viewBox="0 0 100 100" role="img" aria-label="Tempo"><circle cx="50" cy="50" r="49" fill="url(#chrome)"/><circle cx="50" cy="50" r="44" fill="#06324f"/><circle cx="50" cy="50" r="44" fill="url(#gw)" opacity=".55"/><g id="ticks" stroke="#e8fbff" stroke-width="2" stroke-linecap="round"></g><g id="needle"><path d="M44 48.500 88 50 44 51.500z" fill="#ff7a14"/></g><circle cx="50" cy="50" r="5.500" fill="url(#chrome)"/><text id="kmh" x="50" y="74" text-anchor="middle">0</text><text x="50" y="84" text-anchor="middle" class="u">km/h</text><path d="M9 46A41 41 0 0 1 91 46Q50 30 9 46Z" fill="url(#gl1)" opacity=".55"/></svg>
+  <div id="title"><b></b><span></span></div>
+  <button id="bJump" class="orb" data-quiet="1" aria-label="Hüpfen"><svg viewBox="0 0 24 24"><path d="M12 3l8 9h-5v4H9v-4H4zM8 18h8v3H8z"/></svg></button>
+</div>
+
+<section id="pause" class="win small mid" hidden><div class="tb"><h2>Pause</h2></div><div class="body col"><button id="pGo" class="gel">Weiterrollen</button><button id="pRe" class="gel blue">Level neu starten</button><button id="pMenu" class="gel grey">Hauptmenü</button></div></section>
+<section id="result" class="win small mid" hidden><div class="tb"><h2>Geschafft!</h2></div><div class="body col"><h3 id="rName"></h3><p class="time"><b id="rT"></b><span id="rB"></span></p><ul id="rM"></ul><p id="rNew" hidden></p><button id="rNext" class="gel"></button><div class="two"><button id="rRe" class="gel blue">Nochmal</button><button id="rMenu" class="gel grey">Hauptmenü</button></div></div></section>
+</div></div>
+<!-- ========== Spielhalle: andere Spiele ========== -->
+<div id="ext" hidden><div class="marq"><b id="extN"></b><button id="extV" class="gel blue">Vollbild</button><button id="extX" class="gel grey">Zurück zur Insel</button></div><div id="extF"><p id="extL" role="status"><b></b><span>Grosse Spiele brauchen einen Moment.</span></p></div></div>
+<div id="stick" aria-hidden="true"><i id="knob"></i></div>
+<div id="toast" class="glass" role="status"></div>
+<div id="wipe" aria-hidden="true"></div>
+<section id="fail" class="win small mid" hidden><div class="tb"><h2>Das Spiel kann nicht starten</h2></div><div class="body col"><p></p><button class="gel">Neu laden</button></div></section>
+
+<script src="js/core.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/sim.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/gfx.js"></script>
+<script src="js/spiele.js"></script>
+<script src="js/world.js"></script>
+<script src="js/wshaders.js"></script>
+<script src="js/wgfx.js"></script>
+<script src="js/hero.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/isle.js"></script>
+<script src="js/wui.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
